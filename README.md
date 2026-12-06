@@ -1,8 +1,12 @@
 # Windre
 
+[![CI](https://github.com/giannacrisha/windre/actions/workflows/ci.yml/badge.svg)](https://github.com/giannacrisha/windre/actions/workflows/ci.yml)
+
 A drop-in time-travel widget for personal sites. Visitors click a trigger you design, the live page shrinks into a black frame, and a scrubber at the bottom lets them wind back through up to five versions of your site.
 
 Each past version is a frozen copy of your old site's main page, captured once from an old repo. It still scrolls, its hover states still work, and it runs no JavaScript. Nothing old is ever served at a live URL.
+
+**[Live demo](https://giannacrisha.github.io/windre/)**: click the clock in the header.
 
 ## Setup
 
@@ -138,4 +142,6 @@ npx serve public
 
 ## Development
 
-`npm run build` compiles the CLI with `tsc` and bundles the widget into a single IIFE with esbuild (about 4.6KB gzipped, with zero runtime dependencies). Node 20+.
+`npm run build` compiles the CLI with `tsc` and bundles the widget into a single IIFE with esbuild (about 5KB gzipped, with zero runtime dependencies). Node 20+.
+
+`npm test` runs an end-to-end smoke test (open, step, Home, Esc, focus return) against the captured example in Chromium, Firefox and WebKit. Capture the example first, and install the browsers with `npx playwright install`. CI runs the same test on every push and deploys `example/site/public` to GitHub Pages.

@@ -15,7 +15,8 @@ State as of 2026-12-06. v0.1.0 works end to end. It has been tested against the 
 | Keyboard, focus trap, a11y, reduced motion, mobile stepper | Done |
 | React wrapper (`windre/react`) | Built. Not tested in a real React app. |
 | README | Done |
-| GitHub remote | **Not set up.** The local repo only has commits on `main`. |
+| Smoke test (`npm test`) | Chromium, Firefox, WebKit |
+| GitHub remote | `giannacrisha/windre`. CI builds, captures the example, smoke-tests three engines, and deploys the demo to Pages. |
 | npm publish | Not done |
 
 ## Run it
@@ -64,7 +65,7 @@ Then open the site and click the clock in the header. In the cloud container whe
 - On phones, frozen pages keep their 1440 layout inside a tall virtual viewport, so `100vh` heroes render very tall.
 - Only `/` is captured. Sites built with a base path need their output served from `/`.
 - Shadow DOM content (web components) is not serialized.
-- Only Chromium has been tested. Safari and Firefox have not.
+- Firefox passes the smoke test and was checked visually. WebKit runs in CI only (smoke test, no visual check). Real Safari on iOS has not been tried.
 - The live iframe's required `allow-scripts allow-same-origin` sandbox logs a Chrome console warning on every open.
 
 ## Tested (headless Chromium, `example/`)
@@ -79,9 +80,8 @@ Then open the site and click the clock in the header. In the cloud container whe
 
 ## Next steps
 
-1. Create the GitHub repo and push `main` (the user is setting up access).
-2. Run `capture` against one of Gi's real old portfolio repos and fix whatever the freeze step misses.
-3. Test `windre/react` in a real React or Next app.
-4. Check the widget in Safari and Firefox.
-5. Optional: let the owner choose whether external links in frozen pages can open.
-6. Publish to npm.
+1. Run `capture` against one of Gi's real old portfolio repos and fix whatever the freeze step misses.
+2. Test `windre/react` in a real React or Next app.
+3. Check the widget visually in real Safari, desktop and iOS.
+4. Optional: let the owner choose whether external links in frozen pages can open.
+5. Publish to npm.
