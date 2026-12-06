@@ -105,8 +105,9 @@
   35% { scale: 1.6 1.25; box-shadow: 0 0 22px rgba(255, 159, 10, .85); }
   100% { scale: 1 1; box-shadow: 0 0 12px rgba(255, 159, 10, .45); }
 }
-.windre-dragging .windre-handle { transition: height 150ms ease, margin 150ms ease; height: 36px; margin-top: -18px; box-shadow: 0 0 20px rgba(255, 159, 10, .7); }
+.windre-hovering .windre-handle, .windre-dragging .windre-handle { transition: height 150ms ease, margin 150ms ease; height: 36px; margin-top: -18px; box-shadow: 0 0 20px rgba(255, 159, 10, .7); }
 .windre-dragging .windre-rail { cursor: grabbing; }
+.windre-hovering .windre-rail { cursor: none; }
 .windre-rail:focus-visible { outline: none; }
 .windre-rail:focus-visible .windre-handle { box-shadow: 0 0 0 2px #000, 0 0 0 4px #fff; }
 
@@ -118,12 +119,6 @@
   transition: left 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .windre-hovering .windre-tip, .windre-dragging .windre-tip { transition: none; }
-.windre-tip img {
-  display: none; width: 168px; height: 105px; margin-bottom: 10px;
-  object-fit: cover; object-position: center top; border-radius: 10px; background: #161616;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .16);
-}
-.windre-has-img img { display: block; }
 .windre-tip-date { font-size: 14px; font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
 .windre-tip-label { font-size: 12px; color: rgba(160, 175, 210, .9); max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
 .windre-tip-label:empty { display: none; }

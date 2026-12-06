@@ -192,10 +192,9 @@ export function boot(baseUrl: string): WindreApi | null {
     });
     const handle = h("div", "windre-handle");
     const tip = h("div", "windre-tip", { "aria-hidden": "true" });
-    const tipImg = h("img", "", { alt: "", decoding: "async" });
     const tipDate = h("span", "windre-tip-date");
     const tipLabel = h("span", "windre-tip-label");
-    tip.append(tipImg, tipDate, tipLabel);
+    tip.append(tipDate, tipLabel);
     rail.append(handle, tip);
 
     let hot = -1;
@@ -211,8 +210,8 @@ export function boot(baseUrl: string): WindreApi | null {
         mag.push(j);
       }
     }
-    /** Float the label over tick `u`. On a version tick it names the version and previews it. */
-    function point(u: number, preview: boolean) {
+    /** Float the label over tick `u`. On a version tick it names the version. */
+    function point(u: number) {
       u = Math.max(0, Math.min(T - 1, Math.round(u)));
       const i = at.indexOf(u);
       if (hot >= 0) ticks[hot].classList.remove("windre-hot");
@@ -228,9 +227,6 @@ export function boot(baseUrl: string): WindreApi | null {
           : label(Math.round(pOf(u)));
         tipLabel.textContent = "";
       }
-      const poster = i >= 0 && preview ? entries[i].poster : "";
-      if (poster) tipImg.src = base + poster;
-      tip.classList.toggle("windre-has-img", !!poster);
     }
     scrub.append(rail);
 
@@ -318,7 +314,7 @@ export function boot(baseUrl: string): WindreApi | null {
         depth(L, i - p, anim && i === cur);
       });
       handle.style.left = tickPct(uOf(p));
-      if (drag?.moved || !hovering) point(uOf(p), false);
+      point(uOf(p));
       clearTimeout(settleT);
       if (Number.isInteger(p)) {
         if (anim && p !== cur) { handle.classList.remove("windre-pop"); void handle.offsetWidth; handle.classList.add("windre-pop"); }
@@ -388,33 +384,37 @@ export function boot(baseUrl: string): WindreApi | null {
       rail.setPointerCapture(e.pointerId);
       rail.focus({ preventScroll: true });
     });
+    /** Move the handle (and the page with it) to pointer x. Returns the tick it is on. */
+    let hoverU = -1, hoverP = 0;
+    function scrubTo(x: number, last: number) {
+      const p = pOf(uFromX(x));
+      show(reduce.matches ? Math.round(p) : p, false);
+      const u = Math.round(uOf(p));
+      if (u !== last) sfx?.tick(at.includes(u));
+      magnify(uOf(p));
+      hoverP = p;
+      return u;
+    }
     rail.addEventListener("pointermove", (e) => {
       if (!drag) {
+        // With a mouse the cursor hides over the rail and the handle becomes the cursor.
         if (e.pointerType !== "mouse") return;
-        hovering = true;
-        overlay.classList.add("windre-hovering");
-        const x = uFromX(e.clientX), u = Math.round(x);
-        if (u !== hot) sfx?.tick(at.includes(u), true);
-        point(x, true);
-        magnify(x);
+        if (!hovering) { hovering = true; hoverU = Math.round(uOf(cur)); overlay.classList.add("windre-hovering"); }
+        hoverU = scrubTo(e.clientX, hoverU);
         return;
       }
       if (e.pointerId !== drag.id) return;
       if (!drag.moved && Math.abs(e.clientX - drag.x0) < 4) return;
       drag.moved = true;
       overlay.classList.add("windre-dragging");
-      const p = pOf(uFromX(e.clientX));
-      show(reduce.matches ? Math.round(p) : p, false);
-      const u = Math.round(uOf(p));
-      if (u !== drag.u) { sfx?.tick(at.includes(u)); drag.u = u; }
-      magnify(uOf(p));
+      drag.u = scrubTo(e.clientX, drag.u);
     });
     rail.addEventListener("pointerleave", () => {
-      if (drag) return;
+      if (drag || !hovering) return;
       hovering = false;
       overlay.classList.remove("windre-hovering");
       magnify(null);
-      point(uOf(cur), false);
+      go(hoverP, true, "land"); // let go where you left the ruler
     });
     const endDrag = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -422,9 +422,8 @@ export function boot(baseUrl: string): WindreApi | null {
       const p = pOf(uFromX(e.clientX));
       const moved = drag.moved;
       drag = null;
-      go(p, true, moved ? "land" : "full");
-      if (hovering) point(uFromX(e.clientX), true);
-      else magnify(null);
+      go(p, true, moved || e.pointerType === "mouse" ? "land" : "full");
+      if (!hovering) magnify(null);
     };
     rail.addEventListener("pointerup", endDrag);
     rail.addEventListener("pointercancel", endDrag);
