@@ -1,0 +1,87 @@
+# Windre handoff
+
+State as of 2026-12-06. v0.1.0 works end to end. It has been tested against the fixture sites in `example/` only, not against a real old repo yet.
+
+## Status
+
+| Area | State |
+| --- | --- |
+| Config schema, loader, validation | Done |
+| `init` prompt flow | Done. Works both interactively and with piped input. |
+| Capture: static folder, image, build step | Done |
+| Freeze (inlining, script strip, link neutralization) | Done. Verified on fixtures. |
+| Widget: overlay, minimize, layers, crossfade, scaling | Done |
+| Scrubber | Done. Ruler style, see below. |
+| Keyboard, focus trap, a11y, reduced motion, mobile stepper | Done |
+| React wrapper (`windre/react`) | Built. Not tested in a real React app. |
+| README | Done |
+| GitHub remote | **Not set up.** The local repo only has commits on `main`. |
+| npm publish | Not done |
+
+## Run it
+
+```bash
+npm install && npm run build
+```
+
+```bash
+cd example/site && node ../../dist/cli/index.js capture
+```
+
+```bash
+npx serve public
+```
+
+Then open the site and click the clock in the header. In the cloud container where this was built, the bundled Playwright version had no matching browser, so capture needed `WINDRE_CHROMIUM_PATH=/opt/pw-browsers/chromium`. On a normal machine, run `npx playwright install chromium` instead.
+
+## Layout
+
+- `src/cli/index.ts`: arg parsing and dispatch (`init`, `capture`, `--force`, `--config`).
+- `src/cli/config.ts`: schema and validation. The max of 5 entries includes `current`.
+- `src/cli/init.ts`: prompts. Also holds the clock snippet and the script tag printer.
+- `src/cli/capture.ts`: per-version pipeline, manifest, size warning, failure summary, PNG to WebP conversion (done with Chromium's canvas, so no image library is needed).
+- `src/cli/freeze.ts`: the hard part. `collectInPage` clones the DOM and gathers stylesheets and URLs. Node then fetches and inlines resources, and `serializeInPage` rewrites the clone and adds the CSP.
+- `src/cli/build.ts`, `pm.ts`, `serve.ts`: build runner, lockfile detection and npm-command rewriting, and a static server on an ephemeral port.
+- `src/widget/core.ts`: the entire widget, with `boot(base)` returning the API. `index.ts` is the IIFE entry and finds its base URL from `document.currentScript`.
+- `src/widget/widget.css`: loaded into the shadow root (it is fetched, not linked).
+- `scripts/build.mjs`: tsc for the CLI, esbuild for the widget IIFE and React ESM. It prints the gzip size (currently about 5.0KB JS and 1.5KB CSS).
+
+## Decisions that differ from the original spec
+
+1. **CSP meta instead of `<base href="about:blank">`.** An `about:blank` base breaks the relative `assets/` paths used for large images. The CSP (`default-src 'none'`, with only `'self'` and `data:` allowed for images, fonts and media) makes the browser block every other host, which is a stronger guarantee.
+2. **Pane aspect = viewport aspect** (16:10 on a 1440x900 screen). The live iframe renders at the visitor's own width, so the first frame of the minimize animation is pixel-identical. Frozen versions always render at 1440 wide, scaled to fit.
+3. **Trigger binding uses one delegated click listener** on `document`, not per-element binding. A `MutationObserver` remains to give non-button triggers `role="button"` and `tabindex`.
+4. **Playwright is a regular dependency** so `npx windre capture` just works. It is never shipped to the browser.
+5. **The manifest and CSS are fetched on idle**, and only if a trigger exists. They are also fetched on first click.
+6. **Scrubber redesigned on request** to match the timeline at pengzhe.ng. It shows one tick per month from the oldest version to now, with tall ticks for versions, an amber tick as the handle, and a floating label (date, label, poster) over the hovered or active tick. The tick count is clamped to 41-121, and dates are no longer printed under each stop. The original spec had evenly spaced stops with dates underneath.
+7. **Images inlined more than once are moved to `assets/`.** This cut the 2024 fixture from 2.2MB to 1.4MB.
+8. **The close button sits just above the pane's top-right corner** on desktop so it doesn't cover page content. It is inside the pane on mobile.
+
+## Known gaps and caveats
+
+- **Not yet verified against a real two-year-old repo.** Spec build-order step 3 asks for this. It is the most important next test.
+- External links in frozen pages do not open. The spec's sandbox has no `allow-popups`, and that was kept on purpose.
+- On phones, frozen pages keep their 1440 layout inside a tall virtual viewport, so `100vh` heroes render very tall.
+- Only `/` is captured. Sites built with a base path need their output served from `/`.
+- Shadow DOM content (web components) is not serialized.
+- Only Chromium has been tested. Safari and Firefox have not.
+- The live iframe's required `allow-scripts allow-same-origin` sandbox logs a Chrome console warning on every open.
+
+## Tested (headless Chromium, `example/`)
+
+- Freezing: zero `<script>` tags left, no external requests, fonts trimmed to the ones actually loaded, adopted stylesheets and JS-rendered DOM kept, hover CSS works.
+- Failures: a failing build is reported with its last output lines and a Node version hint, the run continues, and failures are summarized at the end. More than 5 versions fails with a clear error. Re-running skips captured versions.
+- Widget basics: open and close, scroll restored, focus returns to the trigger, `aria-expanded` and `aria-controls` are set.
+- Input: arrow keys, Home and End, Tab trap, Esc (including from inside a frozen iframe), backdrop click, wheel scrolls the iframe and not the host.
+- Scrubbing: drag crossfade, snap on release, `goTo()`.
+- Robustness: the live iframe does not recurse, a missing or broken manifest keeps the widget silent, and zero CLS on load.
+- Modes: mobile stepper, and reduced motion swaps instantly.
+
+## Next steps
+
+1. Create the GitHub repo and push `main` (the user is setting up access).
+2. Run `capture` against one of Gi's real old portfolio repos and fix whatever the freeze step misses.
+3. Test `windre/react` in a real React or Next app.
+4. Check the widget in Safari and Firefox.
+5. Optional: let the owner choose whether external links in frozen pages can open.
+6. Publish to npm.
