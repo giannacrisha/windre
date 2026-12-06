@@ -44,7 +44,8 @@
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .14);
   transition: background 150ms ease;
 }
-.windre-mobile .windre-close { top: 10px; right: 10px; }
+.windre-mobile .windre-close, .windre-close-in .windre-close { top: 10px; right: 10px; }
+.windre-close-side .windre-close { top: 0; right: -44px; }
 .windre-close:hover { background: rgba(48, 48, 48, .9); }
 
 /* Scrubber: a centered ruler of month ticks. Versions are the tall ticks; the amber tick is you. */

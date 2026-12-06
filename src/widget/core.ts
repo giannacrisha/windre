@@ -311,6 +311,10 @@ export function boot(baseUrl: string): WindreApi | null {
         : Math.min(0.72, (vw - 96) / vw, (vh - reserve - 40) / vh);
       const w = vw * k, ph = vh * k, x = (vw - w) / 2, y = mobile ? 12 : Math.max(24, (vh - reserve - ph) / 2);
       overlay.classList.toggle("windre-mobile", mobile);
+      // The close button sits above the pane; on short screens move it beside the pane, or inside it.
+      const tight = !mobile && y < 52;
+      overlay.classList.toggle("windre-close-side", tight && x >= 52);
+      overlay.classList.toggle("windre-close-in", tight && x < 52);
       Object.assign(pane.style, {
         width: vw + "px", height: vh + "px",
         transform: full ? "translate(0px,0px) scale(1)" : `translate(${x}px,${y}px) scale(${k})`,

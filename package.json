@@ -24,7 +24,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "node test/smoke.mjs"
+    "test": "node test/smoke.mjs",
+    "prepare": "npm run build"
   },
   "dependencies": {
     "playwright": "^1.49.0"
@@ -47,5 +48,13 @@
     "type": "git",
     "url": "git+https://github.com/giannacrisha/windre.git"
   },
-  "homepage": "https://giannacrisha.github.io/windre/"
+  "homepage": "https://giannacrisha.github.io/windre/",
+  "keywords": [
+    "time-travel",
+    "portfolio",
+    "personal-website",
+    "widget",
+    "snapshot",
+    "playwright"
+  ]
 }
