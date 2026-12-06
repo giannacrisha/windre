@@ -19,6 +19,8 @@ export interface WindreConfig {
   outputDir: string;
   current: { label: string; url: string };
   versions: VersionConfig[];
+  /** Interface sound effects. Visitors can still mute them; false removes them. */
+  sound: boolean;
 }
 
 export const CONFIG_FILE = "windre.config.json";
@@ -87,8 +89,11 @@ export function validateConfig(raw: unknown): WindreConfig {
     }
   }
 
+  const sound = obj.sound ?? true;
+  if (typeof sound !== "boolean") errors.push("`sound` must be true or false.");
+
   if (errors.length) throw new ConfigError("Invalid windre.config.json:\n  - " + errors.join("\n  - "));
-  return { outputDir: outputDir as string, current, versions };
+  return { outputDir: outputDir as string, current, versions, sound: sound as boolean };
 }
 
 export function isImageSource(source: string) {

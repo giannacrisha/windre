@@ -4,7 +4,7 @@ Let visitors scrub back through old versions of your personal site, from one scr
 
 [**Try the live demo →**](https://giannacrisha.github.io/windre/)
 
-[![CI](https://github.com/giannacrisha/windre/actions/workflows/ci.yml/badge.svg)](https://github.com/giannacrisha/windre/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933) ![Widget size](https://img.shields.io/badge/widget-5KB%20gzipped-informational)
+[![CI](https://github.com/giannacrisha/windre/actions/workflows/ci.yml/badge.svg)](https://github.com/giannacrisha/windre/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933) ![Widget size](https://img.shields.io/badge/widget-7KB%20gzipped-informational)
 
 ---
 
@@ -59,7 +59,7 @@ your site + widget.js ──click [data-windre]──▶ overlay with live ifram
 
 `capture` builds each old repo (or serves a static folder, or takes an image), opens it at 1440x900, and serializes the rendered DOM. Every stylesheet and the fonts the page used are inlined, every script is stripped, and a Content-Security-Policy blocks any request to another host. The frozen copy still scrolls and its hover states still work, and it runs no JavaScript.
 
-The widget is about 5KB gzipped with no dependencies. It renders inside a shadow root and adds nothing to the page until the trigger is used.
+The widget is about 7KB gzipped with no dependencies. Its sound effects are synthesized with Web Audio as they play, so there are no audio files to download. It renders inside a shadow root and adds nothing to the page until the trigger is used.
 
 The tradeoff: a frozen page is a snapshot of one viewport width and one route. You keep how the old site looked, and you give up its interactivity and every page except `/`.
 
@@ -84,6 +84,7 @@ The full CLI, config fields, capture pipeline, widget API and React wrapper are 
 | Sources | A repo folder with a build step, a folder of static files, or an image |
 | API | `window.windre.open()`, `.close()`, `.toggle()`, `.goTo(id)`, `.destroy()` |
 | Keys | `Esc` closes, arrows step, `Home` and `End` jump |
+| Sound | On by default. Visitors get a mute button, and their choice is remembered. `"sound": false` in the config removes it. |
 | React | `import { Windre } from "windre/react"` |
 
 ## What this does not do

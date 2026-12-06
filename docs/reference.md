@@ -46,6 +46,7 @@ npx windre capture [--force]   Freeze every version into the output folder
 | `source` | A repo folder, a folder of static files, or an image. |
 | `build` / `out` | Optional. When set, `build` runs inside `source`, and the `out` folder is what gets captured. If the lockfile belongs to pnpm, yarn, or bun, Windre swaps the `npm` commands for that package manager. |
 | `nodeVersion` | Advisory. It only shows up in the error message when a build fails. |
+| `sound` | Optional, default `true`. Set `false` to remove the sound effects and the mute button. |
 
 **When a repo won't build anymore**, take a full-page screenshot of the old site (from the Wayback Machine, an old screen recording, wherever), then set that version's `source` to the image path. It shows up as a scrollable image.
 
@@ -96,7 +97,9 @@ If you delete `public/windre/`, your site works exactly as it did before. If the
 - **API.** `window.windre.open()`, `.close()`, `.toggle()`, `.goTo("v2")`, `.destroy()`.
 - **Keys.** `Esc` closes, including when focus is inside a frozen page. Arrow keys step through versions. `Home` and `End` jump to the oldest and newest.
 - **Scrubber.** A centered ruler with one tick per month, from your oldest version to now. Versions are the tall ticks, and the amber tick marks where you are. Hovering a version tick shows its label and a poster preview. Drag the amber tick to crossfade between neighboring versions; on release it snaps to the nearest one. Only the current version and its two neighbors are mounted, and each shows its poster until it loads.
-- **Accessibility.** The overlay is a modal dialog with a focus trap. The rail is a `role="slider"` whose value text reads like "Jun 2025, first Astro rebuild". `prefers-reduced-motion` turns every transition into an instant swap.
+- **Motion.** Versions are stacked in depth. Stepping back pushes the current page toward you, blurring and clearing it, while the older one brightens up from behind. Stepping forward reverses it. Dragging moves continuously through the same depth, and the handle bounces when it lands. On open, the ruler grows outward from your current version.
+- **Sound.** Synthesized with Web Audio, with no audio files: a press and a whoosh on open, a settle as the page lands in its frame, a detent for every month tick the handle crosses, and a pitched tone on each version, lower the further back you go. There is a whoosh back on close. A speaker button next to the close button mutes it, and the choice is stored in `localStorage` under `windre-sound`. Touch devices that support it get an 8ms vibration when a version lands.
+- **Accessibility.** The overlay is a modal dialog with a focus trap. The rail is a `role="slider"` whose value text reads like "Jun 2025, first Astro rebuild". `prefers-reduced-motion` turns every transition into an instant swap. Sound still plays unless muted.
 - **Mobile.** Below 768px, the pane goes nearly full-screen and the rail becomes a prev/next stepper.
 - **Isolation.** All widget UI lives in a shadow root, so your CSS and the widget's CSS never touch. Nothing is added to the page until the trigger is used, so there is no layout shift.
 

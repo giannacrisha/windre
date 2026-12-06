@@ -69,7 +69,7 @@ export async function capture(cwd: string, opts: { force?: boolean; configFile: 
   }
 
   entries.push({ id: "current", label: config.current.label, date: currentMonth(), kind: "live", url: config.current.url });
-  const manifest = { version: 1, generatedAt: new Date().toISOString(), captureViewport: VIEWPORT, entries };
+  const manifest = { version: 1, generatedAt: new Date().toISOString(), captureViewport: VIEWPORT, sound: config.sound, entries };
   await writeFile(path.join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
   console.log(`\nWrote ${path.relative(cwd, outDir)}/manifest.json with ${entries.length} entries.`);

@@ -1,8 +1,9 @@
 /* Windre widget core. Zero dependencies. Mounts nothing until a [data-windre] element is activated. */
+import { createSfx, type Sfx } from "./sfx.js";
 
 type Kind = "frozen" | "image" | "live";
 interface Entry { id: string; label?: string; date: string; kind: Kind; html?: string; poster?: string; image?: string; url?: string }
-interface Manifest { captureViewport?: { width: number; height: number }; entries: Entry[] }
+interface Manifest { captureViewport?: { width: number; height: number }; sound?: boolean; entries: Entry[] }
 
 export interface WindreApi {
   open(): Promise<void>;
@@ -13,10 +14,14 @@ export interface WindreApi {
 }
 
 const MOVE_MS = 520;
-const FADE_MS = 240;
+const FADE_MS = 460;
+const DEPTH_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
 const SEL = "[data-windre]";
 const X_ICON = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const SPEAKER = (on: boolean) => `<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/>${on
+  ? '<path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+  : '<path d="M10.5 6l4 4M14.5 6l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'}</svg>`;
 const chev = (d: string) => `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /** True inside the live preview iframe, or anywhere framed: never mount there. */
@@ -53,6 +58,7 @@ export function boot(baseUrl: string): WindreApi | null {
   const doc = document;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
+  let sfx: Sfx | null = null;
   let loading: Promise<{ m: Manifest; css: string } | null> | null = null;
   const load = () =>
     (loading ??= Promise.all([
@@ -140,6 +146,18 @@ export function boot(baseUrl: string): WindreApi | null {
     const closeBtn = h("button", "windre-close", { type: "button", "aria-label": "Close and return to the current site" });
     closeBtn.innerHTML = X_ICON;
     box.append(closeBtn);
+    if (sfx) {
+      const s = sfx;
+      const mute = h("button", "windre-mute", { type: "button" });
+      const paint = () => {
+        mute.innerHTML = SPEAKER(!s.muted);
+        mute.setAttribute("aria-label", s.muted ? "Turn sound on" : "Turn sound off");
+        mute.setAttribute("aria-pressed", String(s.muted));
+      };
+      mute.addEventListener("click", () => { s.muted = !s.muted; paint(); if (!s.muted) s.tick(true); });
+      paint();
+      box.append(mute);
+    }
 
     const scrub = h("div", "windre-scrubber");
     const rail = h("div", "windre-rail", {
@@ -168,6 +186,7 @@ export function boot(baseUrl: string): WindreApi | null {
     const ticks = Array.from({ length: T }, (_, u) => {
       const t = h("span", at.includes(u) ? "windre-tick windre-major" : "windre-tick");
       t.style.left = tickPct(u);
+      t.style.setProperty("--d", String(Math.abs(u - at[start]))); // the ruler grows outward from you
       rail.append(t);
       return t;
     });
@@ -180,6 +199,18 @@ export function boot(baseUrl: string): WindreApi | null {
     rail.append(handle, tip);
 
     let hot = -1;
+    /** Ticks near the pointer swell, like a magnifier sliding along the ruler. */
+    let mag: number[] = [];
+    function magnify(u: number | null) {
+      for (const j of mag) ticks[j].style.removeProperty("--m");
+      mag = [];
+      if (u === null || reduce.matches) return;
+      for (let j = Math.max(0, Math.ceil(u - 5)); j <= Math.min(T - 1, Math.floor(u + 5)); j++) {
+        const f = Math.cos((Math.min(5, Math.abs(j - u)) / 5) * (Math.PI / 2)) ** 2;
+        ticks[j].style.setProperty("--m", String(1 + f * (at.includes(j) ? 0.5 : 1.1)));
+        mag.push(j);
+      }
+    }
     /** Float the label over tick `u`. On a version tick it names the version and previews it. */
     function point(u: number, preview: boolean) {
       u = Math.max(0, Math.min(T - 1, Math.round(u)));
@@ -257,33 +288,40 @@ export function boot(baseUrl: string): WindreApi | null {
     }
 
     let cur = start, settleT = 0;
+    /* Depth: older versions sit behind the current one, newer ones in front of it.
+       d < 0 recedes (smaller, darker), d > 0 dissolves toward you (larger, blurred, transparent).
+       Dragging moves continuously through this; stepping animates to it. */
+    function depth(L: HTMLDivElement, d: number, keepBehind: boolean) {
+      const c = Math.max(-1, Math.min(1, d));
+      L.style.transform = c ? `scale(${1 + 0.06 * c})` : "";
+      L.style.filter = c < 0 ? `brightness(${1 + 0.6 * c})` : c > 0 ? `blur(${12 * c}px)` : "";
+      L.style.opacity = c > 0 ? String(1 - c) : c <= -1 && !keepBehind ? "0" : "1";
+    }
     function show(p: number, animate: boolean) {
-      // p may be fractional while dragging: crossfade the two neighbours.
-      const a = Math.floor(p), b = Math.min(n - 1, a + 1), t = p - a, k = Math.round(p);
+      const a = Math.floor(p), b = Math.min(n - 1, a + 1), k = Math.round(p);
       for (let i = a - 1; i <= b + 1; i++) mount(i);
-      const anim = animate && !reduce.matches;
+      const anim = animate && !reduce.matches && Number.isInteger(p);
+      if (anim) {
+        // The incoming layer starts where it lives: in front if newer, behind if older.
+        const L = layers.get(p);
+        if (L && p !== cur && L.style.opacity === "0") { L.style.transition = "none"; depth(L, p > cur ? 1 : -1, true); }
+        void pane.offsetWidth;
+      }
       layers.forEach((L, i) => {
-        L.style.transition = "none";
+        L.style.zIndex = String(i + 1);
         L.style.pointerEvents = i === k ? "auto" : "none";
-        if (Number.isInteger(p)) {
-          if (i === p) {
-            L.style.zIndex = "2";
-            if (anim) { void L.offsetWidth; L.style.transition = `opacity ${FADE_MS}ms ease`; }
-            L.style.opacity = "1";
-          } else {
-            // the outgoing layer stays opaque underneath until the new one has faded in
-            L.style.zIndex = L.style.opacity !== "0" ? "1" : "0";
-            if (!anim) L.style.opacity = "0";
-          }
-        } else {
-          L.style.zIndex = i === b ? "2" : i === a ? "1" : "0";
-          L.style.opacity = i === a ? "1" : i === b ? String(t) : "0";
-        }
+        // A layer leaving toward you blurs and clears quickly, so two sharp pages never overlap.
+        const fast = Math.round(FADE_MS * 0.55);
+        L.style.transition = !anim ? "none" : i > p
+          ? `opacity ${fast}ms ${DEPTH_EASE}, transform ${FADE_MS}ms ${DEPTH_EASE}, filter ${fast}ms ${DEPTH_EASE}`
+          : `opacity ${FADE_MS}ms ease, transform ${FADE_MS}ms ${DEPTH_EASE}, filter ${FADE_MS}ms ease`;
+        depth(L, i - p, anim && i === cur);
       });
       handle.style.left = tickPct(uOf(p));
       if (drag?.moved || !hovering) point(uOf(p), false);
       clearTimeout(settleT);
       if (Number.isInteger(p)) {
+        if (anim && p !== cur) { handle.classList.remove("windre-pop"); void handle.offsetWidth; handle.classList.add("windre-pop"); }
         cur = p;
         settleT = window.setTimeout(settle, anim ? FADE_MS + 30 : 0);
         rail.setAttribute("aria-valuenow", String(p));
@@ -296,11 +334,22 @@ export function boot(baseUrl: string): WindreApi | null {
     function settle() {
       layers.forEach((L, i) => {
         if (i === cur) return;
+        L.style.transition = "none";
         L.style.opacity = "0";
+        L.style.filter = "";
         if (Math.abs(i - cur) > 1 && entries[i].kind !== "live") { L.remove(); layers.delete(i); }
       });
     }
-    const go = (i: number, animate = true) => show(Math.max(0, Math.min(n - 1, Math.round(i))), animate);
+    /** Step to version i. `sound`: "full" ratchets across the ticks the handle passes, "land" only lands. */
+    const go = (i: number, animate = true, sound: "full" | "land" | "none" = "full") => {
+      const to = Math.max(0, Math.min(n - 1, Math.round(i)));
+      if (sfx && sound !== "none" && to !== cur) {
+        const s = sfx;
+        if (sound === "full") s.ratchet(Math.abs(at[to] - at[cur]) - 1, 300);
+        setTimeout(() => s.land(to, n), sound === "full" ? 250 : 60);
+      }
+      show(to, animate);
+    };
 
     /* geometry: the pane is laid out at viewport size and only ever transformed */
     function layout(full: boolean) {
@@ -327,7 +376,7 @@ export function boot(baseUrl: string): WindreApi | null {
     }
 
     /* scrubber input */
-    let drag: { id: number; x0: number; moved: boolean } | null = null;
+    let drag: { id: number; x0: number; moved: boolean; u: number } | null = null;
     let hovering = false;
     const uFromX = (x: number) => {
       const r = rail.getBoundingClientRect();
@@ -335,7 +384,7 @@ export function boot(baseUrl: string): WindreApi | null {
     };
     rail.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
-      drag = { id: e.pointerId, x0: e.clientX, moved: false };
+      drag = { id: e.pointerId, x0: e.clientX, moved: false, u: Math.round(uOf(cur)) };
       rail.setPointerCapture(e.pointerId);
       rail.focus({ preventScroll: true });
     });
@@ -344,7 +393,10 @@ export function boot(baseUrl: string): WindreApi | null {
         if (e.pointerType !== "mouse") return;
         hovering = true;
         overlay.classList.add("windre-hovering");
-        point(uFromX(e.clientX), true);
+        const x = uFromX(e.clientX), u = Math.round(x);
+        if (u !== hot) sfx?.tick(at.includes(u), true);
+        point(x, true);
+        magnify(x);
         return;
       }
       if (e.pointerId !== drag.id) return;
@@ -353,20 +405,26 @@ export function boot(baseUrl: string): WindreApi | null {
       overlay.classList.add("windre-dragging");
       const p = pOf(uFromX(e.clientX));
       show(reduce.matches ? Math.round(p) : p, false);
+      const u = Math.round(uOf(p));
+      if (u !== drag.u) { sfx?.tick(at.includes(u)); drag.u = u; }
+      magnify(uOf(p));
     });
     rail.addEventListener("pointerleave", () => {
       if (drag) return;
       hovering = false;
       overlay.classList.remove("windre-hovering");
+      magnify(null);
       point(uOf(cur), false);
     });
     const endDrag = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
       overlay.classList.remove("windre-dragging");
       const p = pOf(uFromX(e.clientX));
+      const moved = drag.moved;
       drag = null;
-      go(p);
+      go(p, true, moved ? "land" : "full");
       if (hovering) point(uFromX(e.clientX), true);
+      else magnify(null);
     };
     rail.addEventListener("pointerup", endDrag);
     rail.addEventListener("pointercancel", endDrag);
@@ -419,6 +477,7 @@ export function boot(baseUrl: string): WindreApi | null {
     const d = await load();
     opening = false;
     if (!d || ui) return;
+    if (d.m.sound !== false) { sfx ??= createSfx(); sfx.open(); }
     const t = trigger ?? (doc.activeElement as Element | null);
     const u = (ui = build(d.m, d.css, t));
 
@@ -441,7 +500,12 @@ export function boot(baseUrl: string): WindreApi | null {
 
     u.overlay.style.visibility = "";
     if (reduce.matches) u.overlay.classList.add("windre-rm");
-    else u.pane.classList.add("windre-anim");
+    else {
+      u.pane.classList.add("windre-anim");
+      u.overlay.classList.add("windre-intro");
+      setTimeout(() => u.overlay.classList.remove("windre-intro"), 1400);
+    }
+    setTimeout(() => sfx?.settle(), reduce.matches ? 0 : MOVE_MS * 0.62);
     void u.pane.offsetWidth;
     u.layout(false);
     u.overlay.classList.add("windre-open");
@@ -457,11 +521,12 @@ export function boot(baseUrl: string): WindreApi | null {
     const u = ui;
     if (!u || closing) return;
     closing = true;
+    if (!instant) sfx?.close();
     doc.removeEventListener("keydown", onKey, true);
     removeEventListener("resize", u.onResize);
     if (u.liveIdx >= 0) {
       try { u.live()!.contentWindow!.scrollTo({ left: u.sx, top: u.sy, behavior: "instant" as ScrollBehavior }); } catch { /* ignore */ }
-      u.go(u.liveIdx);
+      u.go(u.liveIdx, true, "none");
     } else u.overlay.classList.add("windre-fadeout");
     u.overlay.classList.remove("windre-open");
     u.pane.classList.add("windre-anim");

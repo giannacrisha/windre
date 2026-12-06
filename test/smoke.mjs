@@ -1,4 +1,4 @@
-// End-to-end smoke test of the widget against the captured example site.
+// End-to-end smoke test of the widget against the captured example site: open, step, mute, Home, Esc.
 // Usage: node test/smoke.mjs [chromium|firefox|webkit ...]   (run `capture` in example/site first)
 import path from "node:path";
 import { existsSync } from "node:fs";
@@ -34,6 +34,14 @@ for (const name of engines) {
     await page.keyboard.press("ArrowLeft");
     if (Number(await slider.getAttribute("aria-valuenow")) !== now - 1) throw new Error("ArrowLeft did not step back");
     await page.locator("#windre-root .windre-stage.windre-loaded").first().waitFor({ timeout: 10000 });
+
+    const mute = page.locator("#windre-root .windre-mute");
+    if ((await mute.getAttribute("aria-pressed")) !== "false") throw new Error("sound should start on");
+    await mute.click();
+    if ((await mute.getAttribute("aria-pressed")) !== "true") throw new Error("mute did not toggle");
+    if ((await page.evaluate(() => localStorage.getItem("windre-sound"))) !== "off") throw new Error("mute not remembered");
+    await mute.click();
+    await slider.focus();
 
     await page.keyboard.press("Home");
     if ((await slider.getAttribute("aria-valuenow")) !== "0") throw new Error("Home did not jump to oldest");
