@@ -1,0 +1,2 @@
+{ "name": "portfolio-2025", "private": true, "engines": { "node": ">=20" },
+  "scripts": { "build": "node build.mjs" } }

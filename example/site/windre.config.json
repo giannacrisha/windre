@@ -1,0 +1,12 @@
+{
+  "outputDir": "public/windre",
+  "current": { "label": "Now", "url": "/" },
+  "versions": [
+    { "label": "the screenshot era", "date": "2023-05", "source": "./manual/v1.png" },
+    { "label": "first hand-written CSS", "date": "2024-09", "source": "../old-sites/2024-static" },
+    { "label": "first Astro rebuild", "date": "2025-06", "source": "../old-sites/2025-built",
+      "build": "npm ci && npm run build", "out": "dist", "nodeVersion": "20" },
+    { "label": "Gatsby experiment", "date": "2026-02", "source": "../old-sites/2026-broken",
+      "build": "npm run build", "out": "public", "nodeVersion": "16" }
+  ]
+}

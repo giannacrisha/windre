@@ -1,0 +1,9 @@
+@import url("theme.css");
+body { margin: 0; font-family: "Space Grotesk", sans-serif; }
+.hero { min-height: 70vh; display: grid; place-content: center; text-align: center; padding: 40px; }
+.hero h1 { font-size: 88px; margin: 0; }
+.cta { color: var(--accent); border: 2px solid var(--accent); padding: 10px 22px; border-radius: 999px; text-decoration: none; }
+.cta:hover { background: var(--accent); color: #111; }
+.big img { width: 100%; display: block; }
+.lazy { padding: 80px; text-align: center; background: url("img/small.png") repeat; }
+.lazy img { width: 240px; border-radius: 16px; }

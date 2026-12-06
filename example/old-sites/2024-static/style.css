@@ -1,0 +1,17 @@
+@font-face { font-family: "OldSerif"; src: url("fonts/oldserif.ttf") format("truetype"); }
+@font-face { font-family: "Unused"; src: url("fonts/never-used.woff2") format("woff2"); }
+body { margin: 0; font-family: "OldSerif", serif; background: #fdf6e3; color: #333; }
+.top { display: flex; justify-content: space-between; padding: 24px 64px; }
+.logo { font-size: 28px; }
+nav a { margin-left: 24px; color: #b58900; text-decoration: none; }
+nav a:hover { text-decoration: underline; color: #cb4b16; }
+.hero { padding: 120px 64px; background: url("img/a.png") right center / 360px no-repeat; }
+.hero h1 { font-size: 64px; margin: 0 0 12px; }
+.btn { display: inline-block; padding: 12px 24px; background: #268bd2; color: #fff; border-radius: 6px; transition: transform .2s; }
+.btn:hover { transform: translateY(-3px); background: #d33682; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding: 0 64px; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+.card { background: #fff; border-radius: 12px; overflow: hidden; transition: box-shadow .2s; }
+.card:hover { box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+.card img { width: 100%; display: block; }
+footer { padding: 64px; text-align: center; }
