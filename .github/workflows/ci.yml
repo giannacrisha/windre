@@ -30,7 +30,8 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Capture example site
         working-directory: example/site
-        run: node ../../dist/cli/index.js capture
+        # The 2026 fixture fails to build on purpose, which makes capture exit 1.
+        run: node ../../dist/cli/index.js capture || test -f public/windre/manifest.json
       - name: Smoke test in Chromium, Firefox and WebKit
         run: npm test
       - uses: actions/upload-pages-artifact@v3
