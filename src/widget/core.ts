@@ -448,6 +448,7 @@ export function boot(baseUrl: string): WindreApi | null {
 
   function onKey(e: KeyboardEvent) {
     if (!ui) return;
+    e.stopPropagation(); // a modal: the page's own shortcuts wait until it closes
     const k = e.key;
     if (k === "Escape") { e.preventDefault(); close(); return; }
     const steps: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
