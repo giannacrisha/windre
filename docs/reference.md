@@ -1,4 +1,4 @@
-# Windre reference
+# windre reference
 
 ## CLI
 
@@ -44,7 +44,7 @@ npx windre capture [--force]   Freeze every version into the output folder
 | `date` | `YYYY-MM`. The widget formats it in the visitor's locale, like `Sep 2024`. |
 | `label` | Optional. Never shown on the rail, only in the hover caption and screen reader text. |
 | `source` | A repo folder, a folder of static files, or an image. |
-| `build` / `out` | Optional. When set, `build` runs inside `source`, and the `out` folder is what gets captured. If the lockfile belongs to pnpm, yarn, or bun, Windre swaps the `npm` commands for that package manager. |
+| `build` / `out` | Optional. When set, `build` runs inside `source`, and the `out` folder is what gets captured. If the lockfile belongs to pnpm, yarn, or bun, windre swaps the `npm` commands for that package manager. |
 | `nodeVersion` | Advisory. It only shows up in the error message when a build fails. |
 | `sound` | Optional, default `true`. Set `false` to remove the sound effects and the mute button. |
 

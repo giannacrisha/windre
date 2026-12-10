@@ -1,4 +1,4 @@
-# Windre handoff
+# windre handoff
 
 State as of 2026-12-06. v0.1.0 works end to end. It has been tested against the fixture sites in `example/` only, not against a real old repo yet.
 

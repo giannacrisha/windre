@@ -1,4 +1,4 @@
-# Windre
+# windre
 
 Let visitors scrub back through old versions of your personal site, from one script tag and a trigger you design.
 
@@ -8,11 +8,11 @@ Let visitors scrub back through old versions of your personal site, from one scr
 
 ---
 
-![The Windre overlay: the live page shrunk into a dark frame, showing a frozen 2025 version, with a month ruler below it](docs/demo.png)
+![The windre overlay: the live page shrunk into a dark frame, showing a frozen 2025 version, with a month ruler below it](docs/demo.png)
 
 ## Quickstart
 
-1. Install Windre into your site's repo. It is not on npm yet, so install from GitHub:
+1. Install windre into your site's repo. It is not on npm yet, so install from GitHub:
 
    ```bash
    npm install -D github:giannacrisha/windre
@@ -45,11 +45,11 @@ Let visitors scrub back through old versions of your personal site, from one scr
 
 Old versions living in another repo, a subfolder of an archive repo, or only on the Wayback Machine? The [step-by-step guide](docs/guide.md) shows how to gather each one, with the exact commands.
 
-That's it. Click your trigger: the live page shrinks into a frame, and the ruler at the bottom winds back through up to four past versions. Windre never adds a button of its own. `init` prints a plain clock SVG you can start from.
+That's it. Click your trigger: the live page shrinks into a frame, and the ruler at the bottom winds back through up to four past versions. windre never adds a button of its own. `init` prints a plain clock SVG you can start from.
 
 ## Why it exists
 
-Old portfolio sites are worth showing, and they are hard to keep running. Their builds rot, their dependencies disappear, and keeping them deployed at a subdomain means maintaining code you have moved on from. Windre captures each old version once, as a static frozen page, and serves it from your current site.
+Old portfolio sites are worth showing, and they are hard to keep running. Their builds rot, their dependencies disappear, and keeping them deployed at a subdomain means maintaining code you have moved on from. windre captures each old version once, as a static frozen page, and serves it from your current site.
 
 ## How it works
 
@@ -67,7 +67,7 @@ The tradeoff: a frozen page is a snapshot of one viewport width and one route. Y
 
 ## Compared with other options
 
-| | Windre | Wayback Machine link | Old builds at subdomains | Screenshot gallery |
+| | windre | Wayback Machine link | Old builds at subdomains | Screenshot gallery |
 | --- | --- | --- | --- | --- |
 | Stays on your site | Yes | No | Yes | Yes |
 | Scrolls, hover works | Yes | Yes | Yes | No |

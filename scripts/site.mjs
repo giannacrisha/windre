@@ -11,6 +11,13 @@ const pages = [
 ];
 
 const slug = (s) => s.toLowerCase().replace(/<[^>]+>/g, "").replace(/&#?\w+;|[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+const FONTS = "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Manrope:wght@500&family=Poltawski+Nowy:wght@500&display=swap";
+const pager = (i) => {
+  const prev = i > 0 ? pages[i - 1] : { dir: "", title: "home" };
+  const next = pages[i + 1];
+  const link = (q, dir) => `<a href="../${q.dir}${q.dir ? "/" : ""}"><small>${dir}</small><span>${q.title.toLowerCase()}</span></a>`;
+  return `<nav class="pager" aria-label="Pages">${link(prev, "previous")}${next ? link(next, "next") : ""}</nav>`;
+};
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 marked.use({
@@ -23,7 +30,7 @@ marked.use({
 });
 
 const nav = (here) => `<header class="top">
-  <a class="mark" href="../">Windre</a>
+  <a class="mark" href="../">windre</a>
   <nav aria-label="Site">
     ${pages.map((p) => `<a href="../${p.dir}/"${p.nav === here ? ' aria-current="page"' : ""}>${p.nav}</a>`).join("\n    ")}
     <a href="${REPO}">github</a>
@@ -37,7 +44,7 @@ cpSync("docs/demo.png", `${OUT}/demo.png`);
 if (existsSync("example/site/public/windre/manifest.json")) cpSync("example/site/public/windre", `${OUT}/windre`, { recursive: true });
 else console.warn("No captured example in example/site/public/windre: the landing page demo will not open.");
 
-for (const p of pages) {
+for (const [i, p] of pages.entries()) {
   const md = readFileSync(p.md, "utf8")
     .replace(/\]\(reference\.md\)/g, "](../docs/)")
     .replace(/\]\(guide\.md\)/g, "](../guide/)");
@@ -51,8 +58,13 @@ for (const p of pages) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(h1.replace(/<[^>]+>/g, ""))} · Windre</title>
-  <meta name="description" content="Windre lets visitors scrub back through old versions of your personal site.">
+  <title>${esc(h1.replace(/<[^>]+>/g, ""))} · windre</title>
+  <meta name="description" content="windre lets visitors scrub back through old versions of your personal site.">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="${FONTS}">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body class="doc">
@@ -60,16 +72,20 @@ for (const p of pages) {
   ${nav(p.nav)}
   <div class="doc-grid">
     <aside class="toc" aria-label="On this page">
-      <p>On this page</p>
-      <ol>
-        ${toc}
-      </ol>
+      <details>
+        <summary>on this page</summary>
+        <ol>
+          ${toc}
+        </ol>
+      </details>
     </aside>
     <main id="main" class="prose">
 ${body}
+      ${pager(i)}
       <p class="edit"><a href="${REPO}/blob/main/${p.md}">Edit this page on GitHub</a></p>
     </main>
   </div>
+  <script src="../site.js" defer></script>
 </body>
 </html>
 `);

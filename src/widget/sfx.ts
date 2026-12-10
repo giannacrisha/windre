@@ -1,4 +1,4 @@
-/* Windre sound effects. Synthesized with Web Audio, so there are no audio files to load.
+/* windre sound effects. Synthesized with Web Audio, so there are no audio files to load.
    The AudioContext is created on the first sound, which always follows a click or key press. */
 
 export interface Sfx {

@@ -1,4 +1,4 @@
-/* Windre widget core. Zero dependencies. Mounts nothing until a [data-windre] element is activated. */
+/* windre widget core. Zero dependencies. Mounts nothing until a [data-windre] element is activated. */
 import { createSfx, type Sfx } from "./sfx.js";
 
 type Kind = "frozen" | "image" | "live";

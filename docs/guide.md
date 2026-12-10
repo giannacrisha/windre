@@ -1,4 +1,4 @@
-# Add Windre to your site
+# Add windre to your site
 
 This guide walks through the whole setup, from finding your old versions to deploying. It takes about twenty minutes the first time, most of it spent deciding which versions to show.
 
@@ -6,7 +6,7 @@ You need Node 20 or newer, git, and your current site's repo on your computer.
 
 ## 1. Pick your versions
 
-Windre shows up to four past versions plus your live site. Pick the ones that look most different from each other. A visitor scrubbing the ruler should see the site change, so two versions that differ only in copy are worth one slot.
+windre shows up to four past versions plus your live site. Pick the ones that look most different from each other. A visitor scrubbing the ruler should see the site change, so two versions that differ only in copy are worth one slot.
 
 For each version, write down two things:
 
@@ -91,7 +91,7 @@ In Chrome, open the page at a desktop width, open DevTools, press `Cmd+Shift+P` 
 
 ## 3. Write the config
 
-Install Windre into your site and run the setup prompts:
+Install windre into your site and run the setup prompts:
 
 ```bash
 npm install -D github:giannacrisha/windre
@@ -158,7 +158,7 @@ git add windre.config.json public/windre
 
 ## 5. Add the trigger and the script
 
-Windre adds no button of its own. Put `data-windre` on any element in your nav or footer, and load the script once on every page:
+windre adds no button of its own. Put `data-windre` on any element in your nav or footer, and load the script once on every page:
 
 ```html
 <button data-windre aria-label="View past versions of this site">
@@ -193,7 +193,7 @@ Deploy as usual, then open your live site, click the trigger, and drag along the
 Things worth checking on the deployed site:
 
 - **Analytics.** The live layer reloads your page inside the overlay with `?windre=off`, so each open can count as an extra pageview. Filter that query string out if it matters to you.
-- **Keyboard shortcuts.** While the overlay is open, Windre keeps keys from reaching your page, so your own shortcuts won't fire underneath it.
+- **Keyboard shortcuts.** While the overlay is open, windre keeps keys from reaching your page, so your own shortcuts won't fire underneath it.
 
 ## Updating later
 
