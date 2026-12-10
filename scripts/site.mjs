@@ -60,7 +60,7 @@ for (const [i, p] of pages.entries()) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(h1.replace(/<[^>]+>/g, ""))} · windre</title>
   <meta name="description" content="windre lets visitors scrub back through old versions of your personal site.">
-  <meta name="theme-color" content="#0b0b0b">
+  <meta name="theme-color" content="#100e0b">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
