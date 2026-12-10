@@ -27,6 +27,13 @@
     wrap.append(pre, b);
   });
 
+  // Landing ruler: each version tick opens the demo straight at that version.
+  document.querySelectorAll(".tick[data-go]").forEach(function (t) {
+    t.addEventListener("click", function () {
+      if (window.windre) window.windre.goTo(t.getAttribute("data-go"));
+    });
+  });
+
   // The mobile contents start closed; on wide screens they are a sticky sidebar and always open.
   var details = document.querySelector(".toc details");
   if (details && matchMedia("(min-width: 861px)").matches) details.open = true;

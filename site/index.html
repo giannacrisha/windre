@@ -8,14 +8,14 @@
   <meta property="og:title" content="windre">
   <meta property="og:description" content="Let visitors scrub back through old versions of your personal site.">
   <meta property="og:image" content="https://giannacrisha.github.io/windre/demo.png">
-  <meta name="theme-color" content="#0b0b0b">
+  <meta name="theme-color" content="#f2f1ec">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Manrope:wght@500&family=Poltawski+Nowy:wght@500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@55..75,700..900&family=Martian+Mono:wdth,wght@75..100,400..500&family=Schibsted+Grotesk:wght@400..600&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="landing">
   <a class="skip" href="#main">skip to content</a>
   <header class="top">
     <a class="mark" href="./" aria-current="page">windre</a>
@@ -26,34 +26,43 @@
     </nav>
   </header>
 
-  <main id="main" class="land">
+  <main id="main">
     <section class="hero" aria-labelledby="title">
-      <h1 id="title">windre</h1>
-      <p class="tagline">Let visitors scrub back through old versions of your personal site, from one script tag and a trigger you design.</p>
+      <div class="hero-copy">
+        <p class="version label">v0.1.0 · MIT</p>
+        <h1 id="title">wind your site back.</h1>
+        <p class="tagline">windre freezes your old portfolio versions once, then lets visitors scrub through them from one script tag and a trigger you design.</p>
+        <div class="install">
+          <pre><code>npm install -D github:giannacrisha/windre</code></pre>
+        </div>
+      </div>
 
-      <button class="ruler" data-windre aria-label="Try it: wind this page back through its past versions">
-        <span class="ruler-track" aria-hidden="true">
-          <span class="major" style="--at: 6%"></span>
-          <span class="major" style="--at: 31%"></span>
-          <span class="major" style="--at: 58%"></span>
-          <span class="major" style="--at: 79%"></span>
-          <span class="handle"></span>
-        </span>
-        <span class="ruler-label" aria-hidden="true">
-          <span>2023</span>
-          <span class="ruler-cta">click to wind this page back</span>
-          <span>now</span>
-        </span>
-      </button>
-      <p class="note">This page is the demo. Its past versions are made-up sites from the repo's example folder, and the sound can be muted from the corner.</p>
+      <!-- The signature: the example's real past versions, stacked in depth the way the widget stacks them. -->
+      <div class="stage">
+        <button class="stack" data-windre aria-label="Try it: wind this page back through its past versions">
+          <span class="frame" style="--i: 0" aria-hidden="true"><img src="img/v1.jpg" width="720" height="450" alt=""></span>
+          <span class="frame" style="--i: 1" aria-hidden="true"><img src="img/v2.jpg" width="720" height="450" alt=""></span>
+          <span class="frame" style="--i: 2" aria-hidden="true"><img src="img/v3.jpg" width="720" height="450" alt=""></span>
+          <span class="frame frame-now" style="--i: 3" aria-hidden="true">
+            <span class="now-mark">windre</span>
+            <span class="now-rule"></span>
+            <span class="now-cta">click to wind this page back</span>
+          </span>
+        </button>
 
-      <div class="install">
-        <pre><code>npm install -D github:giannacrisha/windre</code></pre>
+        <div class="ruler" role="group" aria-label="Open the demo at a version">
+          <span class="ruler-track" aria-hidden="true"></span>
+          <button class="tick" data-go="v1" style="--at: 0%"><span class="tip"><b>May 2023</b> the screenshot era</span></button>
+          <button class="tick" data-go="v2" style="--at: 37.2%"><span class="tip"><b>Sep 2024</b> first hand-written CSS</span></button>
+          <button class="tick" data-go="v3" style="--at: 58.1%"><span class="tip"><b>Jun 2025</b> first Astro rebuild</span></button>
+          <button class="tick tick-now" data-go="current" style="--at: 100%"><span class="tip"><b>Now</b> this page</span></button>
+        </div>
+        <p class="note">This page is the demo. Its past versions are made-up sites from the repo's example folder. Sound can be muted from the corner.</p>
       </div>
     </section>
 
-    <section class="block" aria-labelledby="setup">
-      <h2 id="setup">set it up</h2>
+    <section class="setup" aria-labelledby="setup">
+      <h2 id="setup">three commands and a tag</h2>
       <ol class="steps">
         <li>
           <p>List up to four old versions, oldest first. Each one can be a folder of files, an old repo that still builds, or a screenshot.</p>
@@ -65,16 +74,52 @@
 npx windre capture</code></pre>
         </li>
         <li>
-          <p>Load the script, and put <code>data-windre</code> on whatever should open it.</p>
-          <pre><code>&lt;button data-windre aria-label="View past versions of this site"&gt;…&lt;/button&gt;
+          <p>Load the script, and put <code>data-windre</code> on whatever should open it. windre never adds a button of its own.</p>
+          <pre><code>&lt;button data-windre aria-label="View past versions"&gt;…&lt;/button&gt;
 &lt;script src="/windre/widget.js" defer&gt;&lt;/script&gt;</code></pre>
         </li>
       </ol>
     </section>
 
-    <section class="block" aria-labelledby="where">
-      <h2 id="where">where your old versions live</h2>
-      <p>They rarely sit in one place. The guide has the exact commands for each case.</p>
+    <section class="inverse" aria-labelledby="tradeoff">
+      <div class="inverse-inner">
+        <h2 id="tradeoff">what a frozen copy keeps</h2>
+        <p class="lede">Old portfolio sites rot: builds break and dependencies vanish. windre captures each version once in headless Chromium and keeps the result on your own site.</p>
+
+        <ol class="pipe" aria-label="How capture works">
+          <li><span>01</span>old repo</li>
+          <li><span>02</span>build or serve</li>
+          <li><span>03</span>headless Chromium at 1440 × 900</li>
+          <li><span>04</span>index.html + poster.webp</li>
+        </ol>
+
+        <div class="ledger">
+          <div>
+            <h3>kept</h3>
+            <ul>
+              <li>Every stylesheet and the fonts the page used, inlined</li>
+              <li>Scrolling and hover states</li>
+              <li>JS-rendered DOM, frozen in its loaded state</li>
+              <li>A Content-Security-Policy that blocks every other host</li>
+            </ul>
+          </div>
+          <div>
+            <h3>left behind</h3>
+            <ul>
+              <li>Old JavaScript. A version drawn entirely with code needs a screenshot.</li>
+              <li>Every page except the homepage</li>
+              <li>Phone layouts. Old versions keep their 1440px layout, scaled to fit.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="where" aria-labelledby="where">
+      <div class="where-head">
+        <h2 id="where">where your old versions live</h2>
+        <p>They rarely sit in one place. The guide has the exact commands for each case.</p>
+      </div>
       <ul class="cases">
         <li><a href="guide/#its-an-older-commit-of-your-current-repo"><span>An older commit of your current repo</span><code>git archive</code></a></li>
         <li><a href="guide/#its-in-another-repo"><span>A different repo</span><code>git clone</code></a></li>
@@ -83,22 +128,16 @@ npx windre capture</code></pre>
         <li><a href="guide/#it-only-exists-online-or-the-code-wont-run"><span>Only online, or the code won't run</span><code>screenshot</code></a></li>
       </ul>
     </section>
-
-    <section class="block" aria-labelledby="tradeoff">
-      <h2 id="tradeoff">the tradeoff</h2>
-      <p>Old portfolio sites rot: builds break and dependencies vanish. windre captures each version once in headless Chromium and keeps a frozen copy on your own site, with its CSS and fonts inlined, every script removed, and a Content-Security-Policy that blocks requests to other hosts. A frozen page still scrolls, and its hover states still work.</p>
-      <p>What you give up:</p>
-      <ul class="limits">
-        <li>Old JavaScript. A version that draws everything with code needs a screenshot.</li>
-        <li>Every page except the homepage of each version.</li>
-        <li>Phone layouts. Old versions keep their 1440px desktop layout, scaled to fit.</li>
-      </ul>
-      <p>The widget that plays them back is about 7KB gzipped, lives in a shadow root, and adds nothing to your page until someone uses the trigger.</p>
-    </section>
   </main>
 
   <footer class="foot">
-    <p>MIT licensed · <a href="https://github.com/giannacrisha/windre">source on GitHub</a> · <a href="guide/">guide</a> · <a href="docs/">reference</a></p>
+    <dl class="spec">
+      <div><dt>widget</dt><dd>6.8 KB gzipped</dd></div>
+      <div><dt>dependencies</dt><dd>none in the browser</dd></div>
+      <div><dt>versions</dt><dd>up to 5, counting now</dd></div>
+      <div><dt>tested in</dt><dd>Chromium, Firefox, WebKit</dd></div>
+    </dl>
+    <p class="foot-links"><a href="https://github.com/giannacrisha/windre">source on GitHub</a> <a href="guide/">guide</a> <a href="docs/">reference</a> <button class="link" data-windre>wind this page back</button></p>
   </footer>
 
   <script src="site.js" defer></script>

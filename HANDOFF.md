@@ -45,6 +45,7 @@ Then open the site and click the clock in the header. In the cloud container whe
 - `src/cli/build.ts`, `pm.ts`, `serve.ts`: build runner, lockfile detection and npm-command rewriting, and a static server on an ephemeral port.
 - `src/widget/core.ts`: the entire widget, with `boot(base)` returning the API. `index.ts` is the IIFE entry and finds its base URL from `document.currentScript`.
 - `src/widget/widget.css`: loaded into the shadow root (it is fetched, not linked).
+- `site/`: the Pages landing page. Its own type and color, kept apart from the author's portfolio: Anybody (condensed, heavy), Schibsted Grotesk and Martian Mono from Google Fonts, on paper and ink with a safelight red. The hero stacks `site/img/v1.jpg` to `v3.jpg` (1440x900 crops of the example's posters at half scale, committed so the hero stays light) in depth like the widget; hovering a ruler tick brings that version forward with pure CSS (`:has` sets `--a`), and clicking it calls `windre.goTo(id)`. Regenerate the thumbnails if the example's old sites change. `npx serve` breaks frozen-page assets through its clean-URL redirect; use a plain static server to preview.
 - `scripts/build.mjs`: tsc for the CLI, esbuild for the widget IIFE and React ESM. It prints the gzip size (currently about 6.9KB JS and 1.7KB CSS).
 
 ## Decisions that differ from the original spec
@@ -54,7 +55,7 @@ Then open the site and click the clock in the header. In the cloud container whe
 3. **Trigger binding uses one delegated click listener** on `document`, not per-element binding. A `MutationObserver` remains to give non-button triggers `role="button"` and `tabindex`.
 4. **Playwright is a regular dependency** so `npx windre capture` just works. It is never shipped to the browser.
 5. **The manifest and CSS are fetched on idle**, and only if a trigger exists. They are also fetched on first click.
-6. **Scrubber redesigned on request** to match the timeline at pengzhe.ng. It shows one tick per month from the oldest version to now, with tall ticks for versions, an amber tick as the handle, and a floating label (date, label, poster) over the hovered or active tick. The tick count is clamped to 41-121, and dates are no longer printed under each stop. The original spec had evenly spaced stops with dates underneath.
+6. **Scrubber redesigned on request** to match the timeline at pengzhe.ng. It shows one tick per month from the oldest version to now, with tall ticks for versions, a red tick as the handle (amber until the site redesign), and a floating label (date, label, poster) over the hovered or active tick. The tick count is clamped to 41-121, and dates are no longer printed under each stop. The original spec had evenly spaced stops with dates underneath.
 7. **Images inlined more than once are moved to `assets/`.** This cut the 2024 fixture from 2.2MB to 1.4MB.
 8. **The close button sits just above the pane's top-right corner** on desktop so it doesn't cover page content. It is inside the pane on mobile.
 9. **Version changes are a depth move, not a crossfade.** A flat crossfade double-exposed two sharp pages for about 100ms. Newer layers sit in front and dissolve toward the viewer (scale up, blur, fast fade); older ones sit behind (scaled down, darkened). The same `depth(d)` function drives dragging and stepping.
@@ -82,7 +83,7 @@ Then open the site and click the clock in the header. In the cloud container whe
 
 ## Next steps
 
-1. Run `capture` against one of Gi's real old portfolio repos and fix whatever the freeze step misses.
+1. Run `capture` against a real old portfolio repo and fix whatever the freeze step misses.
 2. Test `windre/react` in a real React or Next app.
 3. Check the widget visually in real Safari, desktop and iOS.
 4. Optional: let the owner choose whether external links in frozen pages can open.

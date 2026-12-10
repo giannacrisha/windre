@@ -165,7 +165,7 @@ export function boot(baseUrl: string): WindreApi | null {
       "aria-valuemin": "0", "aria-valuemax": String(n - 1), "aria-orientation": "horizontal",
     });
     /* The rail is a ruler: one tick per month from the oldest version to now. Versions are
-       the tall ticks, the amber tick is the handle. Spacing follows real time. */
+       the tall ticks, the red tick is the handle. Spacing follows real time. */
     const mi = (d: string) => { const [y, m] = d.split("-").map(Number); return y * 12 + m - 1; };
     const months = entries.map((e) => mi(e.date));
     const span = Math.max(0, months[n - 1] - months[0]);
