@@ -11,7 +11,7 @@ const pages = [
 ];
 
 const slug = (s) => s.toLowerCase().replace(/<[^>]+>/g, "").replace(/&#?\w+;|[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
-const FONTS = "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Manrope:wght@500&family=Poltawski+Nowy:wght@500&display=swap";
+const FONTS = "https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@55..75,700..900&family=Martian+Mono:wdth,wght@75..100,400..500&family=Schibsted+Grotesk:wght@400..600&display=swap";
 const pager = (i) => {
   const prev = i > 0 ? pages[i - 1] : { dir: "", title: "home" };
   const next = pages[i + 1];
@@ -60,7 +60,7 @@ for (const [i, p] of pages.entries()) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(h1.replace(/<[^>]+>/g, ""))} · windre</title>
   <meta name="description" content="windre lets visitors scrub back through old versions of your personal site.">
-  <meta name="theme-color" content="#100e0b">
+  <meta name="theme-color" content="#f2f1ec">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
