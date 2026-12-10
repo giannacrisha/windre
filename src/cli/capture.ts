@@ -145,6 +145,8 @@ async function captureVersion(id: string, v: VersionConfig, cwd: string, dir: st
     await page.waitForLoadState("networkidle").catch(() => {});
     await page.waitForTimeout(500);
     await Promise.all(pending);
+    // Entrance animations would otherwise be caught mid-fade in the poster. Infinite ones throw on finish and keep running.
+    await page.evaluate(() => document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }));
 
     const documentHeight = await page.evaluate(() => document.documentElement.scrollHeight);
     const png = await page.screenshot({ fullPage: true, type: "png" });
