@@ -2,3 +2,4 @@ node_modules/
 dist/
 example/site/public/windre/
 example/old-sites/*/dist/
+_site/

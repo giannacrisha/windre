@@ -2,7 +2,7 @@
 
 Let visitors scrub back through old versions of your personal site, from one script tag and a trigger you design.
 
-[**Try the live demo →**](https://giannacrisha.github.io/windre/)
+[**Try the live demo →**](https://giannacrisha.github.io/windre/) · [Guide](https://giannacrisha.github.io/windre/guide/) · [Reference](https://giannacrisha.github.io/windre/docs/)
 
 [![CI](https://github.com/giannacrisha/windre/actions/workflows/ci.yml/badge.svg)](https://github.com/giannacrisha/windre/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933) ![Widget size](https://img.shields.io/badge/widget-7KB%20gzipped-informational)
 
@@ -43,6 +43,8 @@ Let visitors scrub back through old versions of your personal site, from one scr
    <script src="/windre/widget.js" defer></script>
    ```
 
+Old versions living in another repo, a subfolder of an archive repo, or only on the Wayback Machine? The [step-by-step guide](docs/guide.md) shows how to gather each one, with the exact commands.
+
 That's it. Click your trigger: the live page shrinks into a frame, and the ruler at the bottom winds back through up to four past versions. Windre never adds a button of its own. `init` prints a plain clock SVG you can start from.
 
 ## Why it exists
@@ -75,7 +77,7 @@ The tradeoff: a frozen page is a snapshot of one viewport width and one route. Y
 
 ## Reference
 
-The full CLI, config fields, capture pipeline, widget API and React wrapper are in [docs/reference.md](docs/reference.md). The short version:
+The [guide](docs/guide.md) walks through a full setup. The full CLI, config fields, capture pipeline, widget API and React wrapper are in [docs/reference.md](docs/reference.md). The short version:
 
 | | |
 | --- | --- |
@@ -112,7 +114,7 @@ cd example/site && node ../../dist/cli/index.js capture
 npm test
 ```
 
-`example/` has three fake old sites (a static 2024 site, a 2025 site with a build step and Google Fonts, a 2026 repo whose build fails on purpose) and a host page. `npm test` opens it in Chromium, Firefox and WebKit and checks open, step, `Home`, `Esc` and focus return; install the browsers with `npx playwright install`. CI runs the same steps and deploys the example to GitHub Pages. Node 20+.
+`npm run site` builds the GitHub Pages site into `_site/`: the landing page from `site/`, the guide and reference from `docs/`, and the captured example. `example/` has three fake old sites (a static 2024 site, a 2025 site with a build step and Google Fonts, a 2026 repo whose build fails on purpose) and a host page. `npm test` opens it in Chromium, Firefox and WebKit and checks open, step, `Home`, `Esc` and focus return; install the browsers with `npx playwright install`. CI runs the same steps and deploys the example to GitHub Pages. Node 20+.
 
 ## Contributing
 

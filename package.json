@@ -25,7 +25,8 @@
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node test/smoke.mjs",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "site": "node scripts/site.mjs"
   },
   "dependencies": {
     "playwright": "^1.49.0"
@@ -42,6 +43,7 @@
     "@types/node": "^20.0.0",
     "@types/react": "^18.0.0",
     "esbuild": "^0.28.0",
+    "marked": "^18.4.1",
     "typescript": "^5.6.0"
   },
   "repository": {

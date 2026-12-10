@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windre · scrub back through old versions of your site</title>
+  <meta name="description" content="Windre lets visitors scrub back through old versions of your personal site, from one script tag and a trigger you design.">
+  <meta property="og:title" content="Windre">
+  <meta property="og:description" content="Let visitors scrub back through old versions of your personal site.">
+  <meta property="og:image" content="https://giannacrisha.github.io/windre/demo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header class="top">
+    <a class="mark" href="./" aria-current="page">Windre</a>
+    <nav aria-label="Site">
+      <a href="guide/">guide</a>
+      <a href="docs/">reference</a>
+      <a href="https://github.com/giannacrisha/windre">github</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <h1>Windre</h1>
+      <p class="lede">Let visitors scrub back through old versions of your personal site, from one script tag and a trigger you design.</p>
+      <div class="actions">
+        <button class="btn btn-primary" data-windre aria-label="Wind this page back through its past versions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Wind this page back
+        </button>
+        <a class="btn" href="guide/">Read the guide</a>
+      </div>
+      <p class="note">This page is the demo. Its past versions are made-up sites from the repo's example folder. Sound is on; there's a mute button in the corner.</p>
+    </section>
+
+    <figure class="shot">
+      <img src="demo.png" width="1200" height="750" alt="The Windre overlay: the live page shrunk into a dark frame, showing a frozen 2025 version, with a month ruler below it">
+    </figure>
+
+    <section class="block" aria-labelledby="setup">
+      <h2 id="setup">Set it up</h2>
+      <ol class="steps">
+        <li>
+          <p>Install it into your site's repo.</p>
+          <pre><code>npm install -D github:giannacrisha/windre</code></pre>
+        </li>
+        <li>
+          <p>List up to four old versions, oldest first. Each one can be a folder of files, an old repo that still builds, or a screenshot.</p>
+          <pre><code>npx windre init</code></pre>
+        </li>
+        <li>
+          <p>Freeze them into your public folder, then commit the output.</p>
+          <pre><code>npx playwright install chromium
+npx windre capture</code></pre>
+        </li>
+        <li>
+          <p>Load the script, and put <code>data-windre</code> on whatever should open it.</p>
+          <pre><code>&lt;button data-windre aria-label="View past versions of this site"&gt;…&lt;/button&gt;
+&lt;script src="/windre/widget.js" defer&gt;&lt;/script&gt;</code></pre>
+        </li>
+      </ol>
+      <p>Old site living in another repo, a subfolder of an archive repo, or only on the Wayback Machine? <a href="guide/#2-gather-each-version-into-one-folder">The guide covers each case</a> with the exact commands.</p>
+    </section>
+
+    <section class="block" aria-labelledby="how">
+      <h2 id="how">What gets saved</h2>
+      <p>Old portfolio sites rot. Their builds break, their dependencies vanish, and keeping them deployed means maintaining code you've moved on from. Windre captures each version once in headless Chromium and keeps a frozen copy on your own site: the rendered page with its CSS and fonts inlined, every script removed, and a Content-Security-Policy that blocks requests to other hosts.</p>
+      <p>A frozen page still scrolls, and its hover states still work. You give up its interactivity and every page except the homepage. The widget that plays them back is about 7KB gzipped, renders in a shadow root, and adds nothing to your page until someone uses the trigger.</p>
+    </section>
+
+    <section class="block" aria-labelledby="limits">
+      <h2 id="limits">What it doesn't do</h2>
+      <ul class="limits">
+        <li>Capture more than the main page of each version.</li>
+        <li>Run old JavaScript. A version that draws everything with code needs a screenshot instead.</li>
+        <li>Reflow old versions for phones. They keep their 1440px desktop layout, scaled to fit.</li>
+        <li>Show more than five versions, counting the live site.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>MIT licensed. <a href="https://github.com/giannacrisha/windre">Source on GitHub</a>.</p>
+  </footer>
+
+  <script src="windre/widget.js" defer></script>
+</body>
+</html>
