@@ -313,7 +313,8 @@ export function boot(baseUrl: string): WindreApi | null {
           : `opacity ${FADE_MS}ms ease, transform ${FADE_MS}ms ${DEPTH_EASE}, filter ${FADE_MS}ms ease`;
         depth(L, i - p, anim && i === cur);
       });
-      handle.style.left = tickPct(uOf(p));
+      // The handle always sits on a tick, even mid-drag; the pages still blend between versions.
+      handle.style.left = tickPct(Math.round(uOf(p)));
       point(uOf(p));
       clearTimeout(settleT);
       if (Number.isInteger(p)) {
